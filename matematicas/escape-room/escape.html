@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Escape Room Matemático · Laboratorio Retro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="retos.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div id="game">
+    <div class="pixel-moon"></div>
+    <div class="wall"></div>
+    <div class="floor"></div>
+
+    <div class="hud">
+      <div class="hud-box">
+        <span id="roomName">PUERTA 1</span><br>
+        <span id="progress">Puertas: 0/10</span>
+        <span id="streakDisplay">Racha: 0 🔥</span>
+      </div>
+
+      <div class="hud-box minimap-box">
+        <div class="minimap-title">MAPA DEL PASILLO</div>
+        <div class="minimap-track">
+          <div id="minimapDots"></div>
+          <div id="minimapPlayer" class="map-player"></div>
+        </div>
+      </div>
+
+      <div class="hud-box" id="hintText">Avanza hacia la Puerta 1 y presiona E.</div>
+    </div>
+
+    <div id="world">
+      <div id="fxLayer"></div>
+
+      <!-- Antorchas decorativas -->
+      <div class="torch" style="left:6%"></div>
+      <div class="torch" style="left:23%"></div>
+      <div class="torch" style="left:41%"></div>
+      <div class="torch" style="left:59%"></div>
+      <div class="torch" style="left:77%"></div>
+      <div class="torch" style="left:96%"></div>
+
+      <!-- 10 Puertas distribuidas dentro del 100% del pasillo -->
+      <div class="door" data-door="0" style="left:10%"></div>
+      <div class="door-label" style="left:10%">Puerta 1</div>
+
+      <div class="door" data-door="1" style="left:19%"></div>
+      <div class="door-label" style="left:19%">Puerta 2</div>
+
+      <div class="door" data-door="2" style="left:28%"></div>
+      <div class="door-label" style="left:28%">Puerta 3</div>
+
+      <div class="door" data-door="3" style="left:37%"></div>
+      <div class="door-label" style="left:37%">Puerta 4</div>
+
+      <div class="door" data-door="4" style="left:46%"></div>
+      <div class="door-label" style="left:46%">Puerta 5</div>
+
+      <div class="door" data-door="5" style="left:55%"></div>
+      <div class="door-label" style="left:55%">Puerta 6</div>
+
+      <div class="door" data-door="6" style="left:64%"></div>
+      <div class="door-label" style="left:64%">Puerta 7</div>
+
+      <div class="door" data-door="7" style="left:73%"></div>
+      <div class="door-label" style="left:73%">Puerta 8</div>
+
+      <div class="door" data-door="8" style="left:82%"></div>
+      <div class="door-label" style="left:82%">Puerta 9</div>
+
+      <div class="door exit-door" data-door="9" style="left:92%"></div>
+      <div class="door-label" style="left:92%">SALIDA</div>
+
+      <div id="player" aria-label="Personaje">
+        <img class="player-sprite" src="personaje.png" alt="Personaje del juego">
+      </div>
+    </div>
+
+    <div class="interact" id="interactText">Presiona E o USAR para entrar</div>
+    <div id="help">Mover: ← → o A / D · Interactuar: E · Cerrar: ESC</div>
+
+    <div id="controls">
+      <button type="button" class="control" id="leftButton" aria-label="Mover a la izquierda">◀</button>
+      <button type="button" class="control" id="rightButton" aria-label="Mover a la derecha">▶</button>
+      <button type="button" id="useButton">USAR (E)</button>
+    </div>
+
+    <div id="panel">
+      <h2 id="panelTitle">Reto matemático</h2>
+      <div id="question"></div>
+      <div class="answers" id="answers"></div>
+      <div id="message"></div>
+      <button type="button" id="closePanel">Cerrar</button>
+    </div>
+
+    <div id="winScreen">
+      <h1>¡ESCAPASTE!</h1>
+      <p>Superaste las 10 puertas del Escape Room.</p>
+      <div id="finalStats"></div>
+      <button type="button" id="restart">Jugar otra vez</button>
+    </div>
+  </div>
+</body>
+</html>

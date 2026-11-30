@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El caso de los números | Golwen</title>
+    <link rel="stylesheet" href="caso.css">
+</head>
+<body>
+
+    <header>
+        <p>DEPARTAMENTO DE INVESTIGACIÓN</p>
+        <h1>El caso de los números</h1>
+        <p>Expediente 001: El robo de los créditos</p>
+    </header>
+
+    <main>
+        <section id="introduccion">
+            <h2>El misterio</h2>
+            <p>
+                Alguien entró al laboratorio y abrió la caja fuerte.
+                Resuelve las pruebas, reúne las pistas y descubre
+                quién es el responsable.
+            </p>
+        </section>
+
+        <section id="prueba">
+            <p id="numero-prueba">Prueba 1 de 3</p>
+            <h2 id="titulo-prueba">El código de la caja fuerte</h2>
+            <p id="enunciado">
+                Completa la secuencia:
+                3 → 6 → 12 → 24 → ?
+            </p>
+
+            <form id="formulario">
+                <label for="respuesta">Tu respuesta:</label>
+                <input
+                    type="number"
+                    id="respuesta"
+                    required
+                    autocomplete="off"
+                >
+                <button type="submit">Comprobar</button>
+            </form>
+
+            <p id="mensaje" aria-live="polite"></p>
+        </section>
+
+        <section id="expediente">
+            <h2>Tablero de evidencias</h2>
+            <ul id="lista-pistas">
+                <li class="bloqueada">Pista 1: Código de la caja fuerte</li>
+                <li class="bloqueada">Pista 2: Registro de horarios</li>
+                <li class="bloqueada">Pista 3: Declaraciones</li>
+            </ul>
+        </section>
+
+        <section id="sospechosos" hidden>
+            <h2>¿Quién abrió la caja fuerte?</h2>
+            <p>Analiza las pistas y selecciona al responsable.</p>
+
+            <div id="opciones-sospechosos">
+                <button type="button" data-sospechoso="ana">
+                    Ana — Investigadora
+                </button>
+
+                <button type="button" data-sospechoso="bruno">
+                    Bruno — Técnico
+                </button>
+
+                <button type="button" data-sospechoso="carla">
+                    Carla — Encargada del laboratorio
+                </button>
+            </div>
+
+            <p id="resultado-final" aria-live="polite"></p>
+        </section>
+
+        <a href="../minijuegos.html">Volver a los minijuegos</a>
+    </main>
+
+    <script src="caso.js"></script>
+</body>
+</html>

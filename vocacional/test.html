@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golwen - Test Vocacional</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body.cuerpo-test {
+            background-color: #2b1d0c;
+            color: #4a2c14;
+            font-family: "Courier New", monospace;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 10px;
+        }
+
+        .contenedor-juego {
+            width: 96%;
+            max-width: 1150px;
+            background: #f7e3b0;
+            border: 6px solid #7b4a1f;
+            box-shadow: inset 0 0 0 4px #d9a35c, 8px 8px #0005;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .header-escenario {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.2rem;
+            color: #a0521d;
+        }
+
+        .btn-salir {
+            background: #e74c3c;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 1rem;
+            border: 2px solid #900;
+        }
+
+        .escenario-container {
+            position: relative;
+            width: 100%;
+            height: 520px;
+            border-radius: 6px;
+            overflow: hidden;
+            background-color: #000;
+            border: 5px solid #7b4a1f;
+        }
+
+        .fondo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Rinrin quieto */
+        .personaje-img {
+            position: absolute;
+            bottom: 20px;
+            left: 8%;
+            height: 140px;
+            width: auto;
+            z-index: 2;
+            pointer-events: none;
+            transition: left 1.1s linear;
+        }
+
+        /* pasitos al caminar */
+        @keyframes caminar {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            25% {
+                transform: translateY(-8px) rotate(-3deg);
+            }
+            50% {
+                transform: translateY(0) rotate(0deg);
+            }
+            75% {
+                transform: translateY(-8px) rotate(3deg);
+            }
+        }
+
+        .personaje-img.caminando {
+            left: 76%;
+            animation: caminar 0.28s infinite ease-in-out;
+        }
+
+        /* transición entre episodios */
+        .pantalla-negra {
+            position: absolute;
+            inset: 0;
+            background-color: #000;
+            opacity: 0;
+            z-index: 5;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .pantalla-negra.activa {
+            opacity: 1;
+        }
+
+        .caja-dialogo {
+            background: #fff;
+            border: 4px solid #7b4a1f;
+            padding: 15px 20px;
+            border-radius: 4px;
+            font-size: 1.05rem;
+            line-height: 1.5;
+        }
+
+        /* opciones ordenadas */
+        .opciones-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 10px;
+        }
+
+        .btn-opcion {
+            background: #6aa84f;
+            color: white;
+            border: 3px solid #2f5d22;
+            padding: 12px 18px;
+            border-radius: 4px;
+            text-align: left;
+            font-size: 1rem;
+            font-family: "Courier New", monospace;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 4px 4px #2f5d22;
+            transition: all 0.15s ease-in-out;
+        }
+
+        .btn-opcion:hover:not(:disabled) {
+            background: #83c765;
+            transform: translateY(-2px);
+        }
+
+        .btn-opcion:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        @media (max-height: 800px) {
+            .escenario-container {
+                height: 400px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .opciones-container {
+                grid-template-columns: 1fr;
+            }
+            .escenario-container {
+                height: 280px;
+            }
+            .personaje-img {
+                height: 95px;
+                bottom: 12px;
+            }
+        }
+    </style>
+</head>
+<body class="cuerpo-test">
+
+    <div class="contenedor-juego" id="caja-principal">
+        <!-- aqui se acumulan las escenas-->
+    </div>
+
+    <script>
+        const RUTA_PERSONAJE = "../img/vocacional/personajes/rinrin-zorro.png";
+
+        const escenas = [
+            {
+                id: 1,
+                titulo: "Capítulo 1: Inicio",
+                fondo: "../img/vocacional/fondos/capitulo-01.jpg",
+                dialogo: "Te encuentras al inicio de tu camino. Un zorrito está parado frente a un árbol con una puerta mística. Prepárate para descubrir tus intereses y habilidades.",
+                esInicio: true,
+                opciones: []
+            },
+            {
+                id: 2,
+                titulo: "Capítulo 2: Jarrón Roto",
+                fondo: "../img/vocacional/fondos/capitulo-02.jpg",
+                dialogo: "<strong>NPC 1:</strong> Me sorprende verte por aquí, necesito tu ayuda, debo entregar este jarrón en dos días, ¿qué podrías hacer para ayudarme o repararlo?",
+                opciones: [
+                    { texto: "A) Revisar cálculos, daños y diseños.", categoria: "Matematico" },
+                    { texto: "B) Proponer cambiar su apariencia y forma.", categoria: "Creativo" },
+                    { texto: "C) Organizar trabajo entre el señor y tú.", categoria: "Social" },
+                    { texto: "D) Investigar otros jarrones y buscar solución que ya haya funcionado.", categoria: "Investigador" }
+                ]
+            },
+            {
+                id: 3,
+                titulo: "Capítulo 3: Cables",
+                fondo: "../img/vocacional/fondos/capitulo-03.jpg",
+                dialogo: "<strong>Zorrito:</strong> Parece que la máquina se averió de 6 personas que la usaban, ¿qué deberías hacer?",
+                opciones: [
+                    { texto: "A) Intentar descubrir donde está la falla.", categoria: "Matematico" },
+                    { texto: "B) Buscas información sobre el funcionamiento de la máquina.", categoria: "Investigador" },
+                    { texto: "C) Preguntas a alguien con experiencia.", categoria: "Social" },
+                    { texto: "D) Modificas la máquina para intentar que funcione.", categoria: "Creativo" }
+                ]
+            },
+            {
+                id: 4,
+                titulo: "Capítulo 4: Cuadros",
+                fondo: "../img/vocacional/fondos/capitulo-04.jpg",
+                dialogo: "<strong>NPC 2:</strong> En busca de aprender algo sobre el arte?, no te puedes ir hasta que termines de diseñar algo.",
+                opciones: [
+                    { texto: "A) Haces varios diseños para elegir uno.", categoria: "Creativo" },
+                    { texto: "B) Investigas qué diseños existen y qué podría funcionar mejor.", categoria: "Investigador" },
+                    { texto: "C) Piensas en que sea práctico y resistente.", categoria: "Matematico" },
+                    { texto: "D) Preguntas a otras personas qué necesitarías del objeto.", categoria: "Social" }
+                ]
+            },
+            {
+                id: 5,
+                titulo: "Capítulo 5: Discusión",
+                fondo: "../img/vocacional/fondos/capitulo-05.jpg",
+                dialogo: "<strong>Narrador:</strong> Oh no, dos personas están discutiendo tapando la puerta, ¿cómo podrías intervenir?",
+                opciones: [
+                    { texto: "A) Escuchas a los dos y tomas un punto medio.", categoria: "Social" },
+                    { texto: "B) Tomas una decisión para que se arreglen.", categoria: "Matematico" },
+                    { texto: "C) Analizas cuál de las dos propuestas funciona mejor.", categoria: "Investigador" },
+                    { texto: "D) Propones una nueva solución que combine las dos ideas.", categoria: "Creativo" }
+                ]
+            },
+            {
+                id: 6,
+                titulo: "Capítulo 6: Frascos",
+                fondo: "../img/vocacional/fondos/capitulo-06.jpg",
+                dialogo: "<strong>NPC 3:</strong> Viniste justo cuando necesitaba a alguien, estaba haciendo un experimento, pero algo salió mal, ¿cómo podrías ayudarme a arreglarlo?",
+                opciones: [
+                    { texto: "A) Repites el experimento para comprobarlo.", categoria: "Investigador" },
+                    { texto: "B) Buscas información para entender qué ocurrió.", categoria: "Matematico" },
+                    { texto: "C) Cambias algunas variables para ver qué falla.", categoria: "Creativo" },
+                    { texto: "D) Preguntas a otra persona y comparas explicaciones.", categoria: "Social" }
+                ]
+            },
+            {
+                id: 7,
+                titulo: "Capítulo 7: Material",
+                fondo: "../img/vocacional/fondos/capitulo-07.jpg",
+                dialogo: "<strong>Narrador:</strong> Acabas de entrar a una clase de arquitectura.<br><strong>NPC 4:</strong> Llegas tarde!!, debes terminar el proyecto antes que termine la clase, es construir algo que aguante peso. ¿Qué deberías hacer?",
+                opciones: [
+                    { texto: "A) Calculas cuánto peso puede soportar cada material.", categoria: "Matematico" },
+                    { texto: "B) Haces un diseño y empiezas a construirlo.", categoria: "Creativo" },
+                    { texto: "C) Pruebas diferentes cosas hasta que funcione.", categoria: "Investigador" },
+                    { texto: "D) Investigas estructuras similares antes de empezar.", categoria: "Social" }
+                ]
+            },
+            {
+                id: 8,
+                titulo: "Capítulo 8: Presupuesto",
+                fondo: "../img/vocacional/fondos/capitulo-08.jpg",
+                dialogo: "<strong>Narrador:</strong> ¡Te quedaste sin presupuesto! ¿Qué deberías hacer?",
+                opciones: [
+                    { texto: "A) Calcular cuánto puedes gastar en cada cosa.", categoria: "Matematico" },
+                    { texto: "B) Investigas materiales más baratos.", categoria: "Investigador" },
+                    { texto: "C) Cambias el diseño para necesitar menos materiales.", categoria: "Creativo" },
+                    { texto: "D) Organizar al equipo para aprovechar lo mejor que tienen cada uno.", categoria: "Social" }
+                ]
+            },
+            {
+                id: 9,
+                titulo: "Capítulo 9: Decisión",
+                fondo: "../img/vocacional/fondos/capitulo-09.jpg",
+                dialogo: "<strong>Narrador:</strong> Tienes que tomar una decisión, al no poder lograr terminar el proyecto, tu equipo da dos soluciones: una es más barata pero menos eficiente y otra es cara pero funciona mejor. ¿Cuál es tu decisión final?",
+                opciones: [
+                    { texto: "A) Comparas ventajas y desventajas.", categoria: "Investigador" },
+                    { texto: "B) Calculas cuánto es el valor de éxito de cada uno.", categoria: "Matematico" },
+                    { texto: "C) Buscas una tercera alternativa.", categoria: "Creativo" },
+                    { texto: "D) Preguntas al equipo cuál considera mejor.", categoria: "Social" }
+                ]
+            },
+            {
+                id: 10,
+                titulo: "Capítulo 10: Desperdicio de agua",
+                fondo: "../img/vocacional/fondos/capitulo-10.jpg",
+                dialogo: "<strong>Narrador:</strong> Enhorabuena tu proyecto fue un éxito y el director te pide verte para una ayuda.<br><strong>NPC 5:</strong> Bienvenida al plantel, he estado sorprendido por tu trabajo y últimamente se desperdicia mucha agua en la escuela, ¿qué podrías hacer para arreglarlo?",
+                opciones: [
+                    { texto: "A) Analizas cuánta agua se desperdicia y el por qué.", categoria: "Matematico" },
+                    { texto: "B) Diseñas un nuevo sistema para reducir el desperdicio.", categoria: "Creativo" },
+                    { texto: "C) Investigas cómo lo han solucionado otras escuelas.", categoria: "Investigador" },
+                    { texto: "D) Organizas una campaña para cambiar los hábitos.", categoria: "Social" }
+                ]
+            },
+            {
+                id: 11,
+                titulo: "Capítulo 11: Perdido",
+                fondo: "../img/vocacional/fondos/capitulo-11.jpg",
+                dialogo: "<strong>Narrador:</strong> Te queda muy lejos la siguiente puerta y se hace tarde. ¿Cuál es tu plan?",
+                opciones: [
+                    { texto: "A) Calcular cuánto tardarías en llegar.", categoria: "Matematico" },
+                    { texto: "B) Eliges el camino que se ve más favorable.", categoria: "Creativo" },
+                    { texto: "C) Revisar señales o buscas algo que indique una dirección.", categoria: "Investigador" },
+                    { texto: "D) Eliges el camino que indique que hay fauna.", categoria: "Social" }
+                ]
+            },
+            {
+                id: 12,
+                titulo: "Capítulo 12: Viaje en barco",
+                fondo: "../img/vocacional/fondos/capitulo-12.jpg",
+                dialogo: "<strong>Narrador:</strong> Apareces en un barco pero se comenzó a alejar siguiendo su ruta y te alejas cada vez más de la siguiente puerta, ¿cuál es tu reacción?",
+                opciones: [
+                    { texto: "A) Calcular la distancia y tiempo aproximado de cada ruta.", categoria: "Matematico" },
+                    { texto: "B) Eliges una ruta diferente a la marcada, porque crees que podría ser un atajo.", categoria: "Creativo" },
+                    { texto: "C) Revisas el mapa, clima y condición del mar antes de decidir.", categoria: "Investigador" },
+                    { texto: "D) Buscas una ruta que pase cerca de otras embarcaciones o zonas habitadas.", categoria: "Social" }
+                ]
+            }
+        ];
+
+        let indiceEscena = 0;
+        let puntajes = { Matematico: 0, Creativo: 0, Social: 0, Investigador: 0 };
+        let animandoPaso = false;
+
+        function renderizarEscena() {
+            const caja = document.getElementById("caja-principal");
+            const escena = escenas[indiceEscena];
+
+            if (indiceEscena >= escenas.length) {
+                mostrarResultados();
+                return;
+            }
+
+            let htmlOpciones = "";
+            if (escena.esInicio) {
+                htmlOpciones = `<button class="btn-opcion" onclick="iniciarAnimacion(null)" style="text-align: center; background: #6aa84f; grid-column: 1 / -1;">Iniciar Test Vocacional</button>`;
+            } else {
+                escena.opciones.forEach((op) => {
+                    htmlOpciones += `<button class="btn-opcion" onclick="iniciarAnimacion('${op.categoria}')">${op.texto}</button>`;
+                });
+            }
+
+            caja.innerHTML = `
+                <header class="header-escenario">
+                    <span>${escena.titulo}</span>
+                    <a href="../index.php" class="btn-salir">Salir</a>
+                </header>
+                <div class="escenario-container">
+                    <img src="${escena.fondo}" alt="Fondo Escenario" class="fondo-img">
+                    <img src="${RUTA_PERSONAJE}" alt="Rinrin" id="personaje-rinrin" class="personaje-img">
+                    <div id="pantalla-negra" class="pantalla-negra"></div>
+                </div>
+                <div class="caja-dialogo">
+                    ${escena.dialogo}
+                </div>
+                <div class="opciones-container">
+                    ${htmlOpciones}
+                </div>
+            `;
+
+            animandoPaso = false;
+        }
+
+        function iniciarAnimacion(categoria) {
+            if (animandoPaso) return;
+            animandoPaso = true;
+
+            document.querySelectorAll(".btn-opcion").forEach(btn => btn.disabled = true);
+
+            if (categoria) {
+                puntajes[categoria]++;
+            }
+
+            const personaje = document.getElementById("personaje-rinrin");
+            const pantallaNegra = document.getElementById("pantalla-negra");
+
+            personaje.classList.add("caminando");
+
+            setTimeout(() => {
+                pantallaNegra.classList.add("activa");
+            }, 700);
+
+            setTimeout(() => {
+                indiceEscena++;
+                renderizarEscena();
+            }, 1100);
+        }
+
+        function mostrarResultados() {
+            const caja = document.getElementById("caja-principal");
+
+            let mayorCategoria = Object.keys(puntajes).reduce((a, b) => puntajes[a] > puntajes[b] ? a : b);
+
+            let descripcionCarrera = "";
+            if (mayorCategoria === "Matematico") {
+                descripcionCarrera = "Te inclinas fuertemente hacia el razonamiento lógico, el análisis de datos y la resolución estructurada de problemas. Te conviene estudiar carreras como <strong>Ingeniería, Matemáticas, Finanzas, Física o Actuaría</strong>.";
+            } else if (mayorCategoria === "Creativo") {
+                descripcionCarrera = "Tienes una mente sumamente original, te gusta proponer soluciones visuales, rediseñar espacios y alterar las formas tradicionales para innovar. Te conviene estudiar carreras como <strong>Arquitectura, Diseño Gráfico, Animación o Artes Plásticas</strong>.";
+            } else if (mayorCategoria === "Social") {
+                descripcionCarrera = "Posees una gran empatía, facilidad para mediar conflictos, organizar personas y trabajar en equipo. Te conviene estudiar carreras como <strong>Psicología, Pedagogía, Trabajo Social, Derecho o Recursos Humanos</strong>.";
+            } else {
+                descripcionCarrera = "Eres sumamente curioso, te gusta investigar el trasfondo de las cosas, recopilar información detallada y realizar experimentos antes de actuar. Te conviene estudiar carreras como <strong>Biología, Medicina, Química, Historia o Investigación Científica</strong>.";
+            }
+
+            caja.innerHTML = `
+                <header class="header-escenario">
+                    <span>Capítulo 13: Final</span>
+                    <a href="../index.php" class="btn-salir">Salir</a>
+                </header>
+                <div class="escenario-container">
+                    <img src="../img/vocacional/fondos/capitulo-13.jpg" alt="Fondo Final" class="fondo-img">
+                </div>
+                <div class="caja-dialogo" style="text-align: left;">
+                    <h2 style="color: #a0521d; margin-bottom: 10px;">¡Enhorabuena! Terminaste tu viaje.</h2>
+                    <p>Lograste volver con tu familia y completar todas las pruebas. Estos son tus resultados totales:</p>
+                    <ul style="margin: 10px 0 20px 20px; line-height: 1.8;">
+                        <li> Matemático: <strong>${puntajes.Matematico} respuestas</strong></li>
+                        <li> Creativo: <strong>${puntajes.Creativo} respuestas</strong></li>
+                        <li> Social: <strong>${puntajes.Social} respuestas</strong></li>
+                        <li> Investigador: <strong>${puntajes.Investigador} respuestas</strong></li>
+                    </ul>
+                    <hr style="border: 1px solid #7b4a1f; margin: 15px 0;">
+                    <h3 style="color: #2f5d22; margin-bottom: 8px;">Perfil Dominante: ${mayorCategoria.toUpperCase()}</h3>
+                    <p>${descripcionCarrera}</p>
+                </div>
+                <div style="text-align: center;">
+                    <a href="../index.php" class="btn-salir" style="padding: 10px 20px; font-size: 1rem; display: inline-block;">Volver al Inicio</a>
+                </div>
+            `;
+        }
+
+        renderizarEscena();
+    </script>
+</body>
+</html>

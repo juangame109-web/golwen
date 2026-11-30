@@ -1,0 +1,959 @@
+:root {
+  --bg-noche: #0b0e18;
+  --cielo-arriba: #131932;
+  --cielo-medio: #21284d;
+  --muro-8bit: #192138;
+  --muro-linea: #2d375b;
+  --piso-8bit: #261f2b;
+  --piso-borde: #47384a;
+  --oro-8bit: #ffd15c;
+  --verde-8bit: #7ee6bb;
+  --rojo-8bit: #ff6b6b;
+  --sombra-8bit: #06080f;
+  --crema-8bit: #f6ebd5;
+}
+
+* {
+  box-sizing: border-box;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-noche);
+  color: var(--crema-8bit);
+  font-family: 'VT323', 'Courier New', monospace;
+  overflow: hidden;
+}
+
+#game {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    to bottom,
+    var(--cielo-arriba) 0%,
+    var(--cielo-medio) 42%,
+    var(--muro-8bit) 42%,
+    var(--muro-8bit) 68%,
+    var(--piso-8bit) 68%,
+    var(--piso-8bit) 100%
+  );
+}
+
+/* Mundo desplazable: ahora las 10 puertas caben dentro de 0% - 100% sin cortarse */
+#world {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 340vw;
+  min-width: 2600px;
+  height: 100%;
+  will-change: transform;
+
+  background-image: url("fondo-laboratorio.jpg");
+  background-size: 100vw 100%;
+  background-repeat: repeat-x;
+  background-position: left bottom;
+}
+
+/* Fondo pixelado 8-bits */
+.wall {
+  position: absolute;
+  inset: 0 0 32% 0;
+  background-image:
+    radial-gradient(2px 2px at 28px 30px, #fff6c2 99%, transparent 100%),
+    radial-gradient(2px 2px at 110px 68px, #8fd3ff 99%, transparent 100%),
+    radial-gradient(2px 2px at 190px 38px, #ffd15c 99%, transparent 100%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 120px,
+      #0c1120 120px,
+      #0c1120 156px,
+      transparent 156px,
+      transparent 280px
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      var(--muro-linea) 0px,
+      var(--muro-linea) 4px,
+      transparent 4px,
+      transparent 36px
+    );
+  background-size:
+    240px 140px,
+    240px 140px,
+    240px 140px,
+    280px 96px,
+    100% 36px;
+  background-position:
+    0 0,
+    0 0,
+    0 0,
+    0 115px,
+    0 140px;
+  border-bottom: 8px solid #5c6b94;
+  box-shadow: inset 0 -4px 0 var(--sombra-8bit);
+}
+
+/* Luna pixelada fija en el cielo */
+.pixel-moon {
+  position: absolute;
+  top: 76px;
+  right: 12%;
+  width: 44px;
+  height: 44px;
+  background: #fff2b2;
+  box-shadow:
+    inset -8px -6px 0 #e6c86e,
+    0 0 0 4px rgba(255, 242, 178, 0.15);
+  z-index: 1;
+}
+
+.floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 32%;
+  background-color: var(--piso-8bit);
+  background-image:
+    linear-gradient(to right, var(--piso-borde) 4px, transparent 4px),
+    linear-gradient(to bottom, var(--piso-borde) 4px, transparent 4px),
+    linear-gradient(to bottom, rgba(255, 209, 92, 0.08), transparent 28px);
+  background-size: 64px 64px, 64px 64px, 100% 100%;
+  box-shadow: inset 0 6px 0 var(--sombra-8bit);
+}
+
+/* HUD + Minimapa */
+.hud {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.hud-box {
+  background: rgba(11, 14, 24, 0.94);
+  border: 4px solid #8fa1c7;
+  padding: 8px 12px;
+  font-size: 19px;
+  line-height: 1.25;
+  box-shadow:
+    inset -3px -3px 0 #070910,
+    0 5px 0 var(--sombra-8bit);
+}
+
+#roomName {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  color: var(--oro-8bit);
+  display: inline-block;
+  margin-bottom: 4px;
+}
+
+#streakDisplay {
+  color: #ff9f43;
+  font-weight: bold;
+  margin-left: 8px;
+}
+
+/* Minimapa central */
+.minimap-box {
+  flex: 1;
+  max-width: 360px;
+  text-align: center;
+}
+
+.minimap-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: #a9b8d9;
+  margin-bottom: 8px;
+}
+
+.minimap-track {
+  position: relative;
+  height: 14px;
+  background: #171d30;
+  border: 2px solid #5c6b94;
+}
+
+.map-dot {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%);
+  background: #7c5030;
+  border: 1px solid #d4a16a;
+}
+
+.map-dot.exit-dot {
+  background: #ff7b54;
+  width: 10px;
+  height: 10px;
+}
+
+.map-dot.done {
+  background: var(--verde-8bit);
+  border-color: #ffffff;
+}
+
+.map-dot.active {
+  background: var(--oro-8bit);
+  box-shadow: 0 0 6px var(--oro-8bit);
+}
+
+.map-player {
+  position: absolute;
+  top: -5px;
+  width: 6px;
+  height: 20px;
+  transform: translateX(-50%);
+  background: #5ec7f2;
+  border: 1px solid #ffffff;
+  z-index: 2;
+}
+
+#hintText {
+  color: var(--crema-8bit);
+  max-width: 30vw;
+  text-align: right;
+  font-size: 18px;
+}
+
+/* Antorchas animadas de 8-bits */
+.torch {
+  position: absolute;
+  bottom: calc(32% + 92px);
+  width: 10px;
+  height: 24px;
+  background: #6e472b;
+  border: 2px solid #24160d;
+  transform: translateX(-50%);
+}
+
+.torch::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: -3px;
+  width: 12px;
+  height: 12px;
+  background: #ff9f1c;
+  box-shadow:
+    inset 0 -3px 0 #ff3b30,
+    0 0 12px #ff9f1c;
+  animation: flicker 0.25s steps(2) infinite alternate;
+}
+
+@keyframes flicker {
+  from { transform: scaleY(1) translateY(0); }
+  to { transform: scaleY(1.2) translateY(-2px); }
+}
+
+/* Puertas pixeladas */
+.door {
+  position: absolute;
+  bottom: 32%;
+  width: 86px;
+  height: 142px;
+  transform: translateX(-50%);
+  border: 6px solid #a67644;
+  background:
+    repeating-linear-gradient(
+      to right,
+      #5c3a21 0px,
+      #5c3a21 16px,
+      #7c5030 16px,
+      #7c5030 22px
+    );
+  box-shadow:
+    inset 0 0 0 4px #2d1b10,
+    0 6px 0 var(--sombra-8bit);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.door::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 12px;
+  bottom: 12px;
+  border: 3px solid #d4a16a;
+  pointer-events: none;
+}
+
+.door::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  top: 66px;
+  width: 8px;
+  height: 8px;
+  background: var(--oro-8bit);
+  box-shadow: 0 0 0 2px #2d1b10;
+}
+
+/* Brillo en la puerta siguiente que toca resolver */
+.door.target-door:not(.open) {
+  border-color: var(--oro-8bit);
+  box-shadow:
+    inset 0 0 0 4px #2d1b10,
+    0 0 18px rgba(255, 209, 92, 0.55);
+}
+
+.door.exit-door {
+  border-color: #ff7b54;
+}
+
+.door.open {
+  background: #0e1422;
+  border-color: var(--verde-8bit);
+  box-shadow:
+    inset 0 0 0 4px #070a12,
+    0 0 20px rgba(126, 230, 187, 0.55);
+}
+
+.door.open::before {
+  border-color: var(--verde-8bit);
+}
+
+.door-label {
+  position: absolute;
+  bottom: calc(32% + 154px);
+  transform: translateX(-50%);
+  color: var(--crema-8bit);
+  background: rgba(11, 14, 24, 0.94);
+  border: 3px solid #8fa1c7;
+  padding: 4px 9px;
+  font-size: 17px;
+  white-space: nowrap;
+  box-shadow: 0 4px 0 var(--sombra-8bit);
+}
+
+/* Partículas */
+#fxLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.pixel-particle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  animation: burst 0.7s steps(6) forwards;
+}
+
+@keyframes burst {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(0.4);
+    opacity: 0;
+  }
+}
+
+/* Personaje 8-bit */
+#player {
+  position: absolute;
+  width: 42px;
+  height: 66px;
+  bottom: 32%;
+  left: 4%;
+  transform: translateX(-50%);
+  z-index: 5;
+}
+
+#player .head {
+  position: absolute;
+  top: 0;
+  left: 11px;
+  width: 20px;
+  height: 20px;
+  background: #f4c49c;
+  border: 3px solid #1b1726;
+}
+
+/* Visor / ojo del personaje */
+#player .head::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 2px;
+  width: 4px;
+  height: 4px;
+  background: #1b1726;
+}
+
+#player .body {
+  position: absolute;
+  top: 19px;
+  left: 6px;
+  width: 30px;
+  height: 27px;
+  background: #5ec7f2;
+  border: 3px solid #1b1726;
+}
+
+#player .leg {
+  position: absolute;
+  top: 43px;
+  width: 12px;
+  height: 20px;
+  background: #e4e9f5;
+  border: 3px solid #1b1726;
+}
+
+#player .leg.left { left: 7px; }
+#player .leg.right { right: 7px; }
+
+#player.walking .leg.left {
+  animation: walkA 0.16s steps(2) infinite alternate;
+}
+
+#player.walking .leg.right {
+  animation: walkB 0.16s steps(2) infinite alternate;
+}
+
+#player.walking .body {
+  animation: bob 0.16s steps(2) infinite alternate;
+}
+
+@keyframes walkA {
+  from { transform: rotate(20deg); }
+  to { transform: rotate(-20deg); }
+}
+
+@keyframes walkB {
+  from { transform: rotate(-20deg); }
+  to { transform: rotate(20deg); }
+}
+
+@keyframes bob {
+  from { top: 19px; }
+  to { top: 16px; }
+}
+
+#player.facing-right {
+  transform: translateX(-50%) scaleX(-1);
+}
+
+/* Aviso flotante de interacción */
+.interact {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: 18%;
+  transform: translateX(-50%);
+  background: rgba(11, 14, 24, 0.96);
+  border: 3px solid var(--oro-8bit);
+  padding: 8px 16px;
+  text-align: center;
+  font-size: 20px;
+  display: none;
+  max-width: 92%;
+  white-space: nowrap;
+  box-shadow: 0 5px 0 var(--sombra-8bit);
+  animation: floatHint 0.9s steps(2) infinite alternate;
+}
+
+@keyframes floatHint {
+  from { transform: translate(-50%, 0); }
+  to { transform: translate(-50%, -4px); }
+}
+
+/* Panel de reto matemático */
+#panel {
+  display: none;
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(480px, 92vw);
+  padding: 22px;
+  border: 4px solid var(--oro-8bit);
+  background: rgba(11, 14, 24, 0.98);
+  box-shadow:
+    inset -4px -4px 0 #070910,
+    0 10px 0 var(--sombra-8bit);
+  text-align: center;
+}
+
+#panel.shake {
+  animation: panelShake 0.3s steps(3);
+}
+
+@keyframes panelShake {
+  0%, 100% { transform: translate(-50%, -50%); }
+  25% { transform: translate(calc(-50% - 8px), -50%); }
+  75% { transform: translate(calc(-50% + 8px), -50%); }
+}
+
+#panel h2 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0 0 12px;
+  color: var(--oro-8bit);
+}
+
+#question {
+  font-size: 24px;
+  line-height: 1.3;
+  margin: 14px 0 18px;
+  color: #ffffff;
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+button {
+  font-family: 'VT323', monospace;
+  font-size: 22px;
+  font-weight: bold;
+  cursor: pointer;
+  color: #141826;
+  background: var(--oro-8bit);
+  border: 3px solid #141826;
+  padding: 10px 12px;
+  box-shadow:
+    inset -3px -3px 0 #c89628,
+    0 4px 0 var(--sombra-8bit);
+}
+
+button:hover:not(:disabled) {
+  background: #fff0b7;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--sombra-8bit);
+}
+
+button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+button.correct-btn {
+  background: var(--verde-8bit) !important;
+  box-shadow: inset -3px -3px 0 #48b085, 0 4px 0 var(--sombra-8bit);
+}
+
+button.wrong-btn {
+  background: var(--rojo-8bit) !important;
+  color: #ffffff;
+  box-shadow: inset -3px -3px 0 #b83b3b, 0 4px 0 var(--sombra-8bit);
+}
+
+#closePanel {
+  margin-top: 14px;
+  background: #c5d1e6;
+  box-shadow:
+    inset -3px -3px 0 #8d9bb5,
+    0 4px 0 var(--sombra-8bit);
+}
+
+#message {
+  min-height: 24px;
+  margin-top: 12px;
+  font-size: 20px;
+  color: var(--verde-8bit);
+}
+
+/* Controles */
+.control {
+  width: 56px;
+  height: 48px;
+  font-size: 22px;
+  background: rgba(11, 14, 24, 0.94);
+  color: var(--crema-8bit);
+  border: 3px solid #8fa1c7;
+  box-shadow:
+    inset -3px -3px 0 #070910,
+    0 4px 0 var(--sombra-8bit);
+  touch-action: none;
+  user-select: none;
+}
+
+#useButton {
+  width: auto;
+  min-width: 118px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  background: var(--oro-8bit);
+  color: #141826;
+  border-color: #141826;
+  margin-left: auto;
+}
+
+/* Pantalla de victoria */
+#winScreen {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgba(11, 14, 24, 0.96);
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 20px;
+  gap: 14px;
+}
+
+#winScreen h1 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 22px;
+  color: var(--verde-8bit);
+  text-shadow: 4px 4px 0 var(--sombra-8bit);
+  margin: 0;
+}
+
+#winScreen p {
+  font-size: 24px;
+  margin: 0;
+}
+
+#finalStats {
+  color: var(--oro-8bit);
+  font-size: 22px;
+}
+
+@media (max-width: 720px) {
+  .hud { flex-wrap: wrap; top: 8px; left: 8px; right: 8px; }
+  .hud-box { padding: 6px 8px; font-size: 15px; }
+  #roomName { font-size: 9px; }
+  .minimap-box { order: 3; max-width: 100%; width: 100%; }
+  #hintText { max-width: 48vw; font-size: 15px; }
+  .door { width: 68px; height: 120px; }
+  .door-label { bottom: calc(32% + 132px); font-size: 15px; }
+  #player { transform: translateX(-50%) scale(0.88); transform-origin: bottom center; }
+  #player.facing-right { transform: translateX(-50%) scaleX(-1) scale(0.88); }
+  .control { width: 48px; height: 44px; }
+  #useButton { min-width: 96px; font-size: 10px; }
+}
+
+/* =====================================================
+   ACTUALIZACIÓN VISUAL: LABORATORIO RETRO 16-BITS
+   Utiliza fondo-laboratorio.jpg y personaje.png.
+   ===================================================== */
+:root {
+  --oro-8bit: #ffe36e;
+  --verde-8bit: #69f0c2;
+  --rojo-8bit: #ff6685;
+  --crema-8bit: #fff4dc;
+  --sombra-8bit: #080a16;
+  /* Altura exacta de la línea del suelo en fondo-laboratorio.jpg */
+  --nivel-suelo: 18.5%;
+}
+
+#game {
+  background: #101322;
+  isolation: isolate;
+}
+
+/* El escenario se repite horizontalmente para acompañar el recorrido. */
+#world {
+  background-image: linear-gradient(rgba(8, 12, 28, .12), rgba(8, 12, 28, .18)), url('fondo-laboratorio.jpg');
+  background-size: 100vw 100vh;
+  background-repeat: repeat-x;
+  background-position: left bottom;
+}
+
+/* El escenario nuevo ya incluye paredes, suelo y luces. */
+#world > .wall,
+#world > .floor,
+#game > .pixel-moon,
+#world > .torch {
+  display: none;
+}
+
+#world::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(9, 12, 25, .10), transparent 45%, rgba(5, 8, 20, .18));
+  animation: ambientGlow 5s ease-in-out infinite alternate;
+}
+
+@keyframes ambientGlow {
+  from { opacity: .35; }
+  to { opacity: .8; }
+}
+
+/* Personaje alineado al suelo */
+#player {
+  width: 96px;
+  height: 135px;
+  bottom: var(--nivel-suelo);
+  overflow: visible;
+  z-index: 8;
+  transform: translateX(-50%);
+  transform-origin: center bottom;
+  filter: drop-shadow(0 5px 2px rgba(0, 0, 0, 0.75));
+}
+
+.player-sprite {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+#player.walking {
+  animation: playerRun .22s steps(2, end) infinite;
+}
+
+#player.walking .player-sprite {
+  animation: spriteLean .22s steps(2, end) infinite alternate;
+}
+
+#player.facing-right {
+  transform: translateX(-50%) scaleX(-1);
+}
+
+#player.facing-right.walking {
+  animation: playerRunRight .22s steps(2, end) infinite;
+}
+
+@keyframes playerRun {
+  0% { translate: 0 0; }
+  100% { translate: 0 -4px; }
+}
+@keyframes playerRunRight {
+  0% { translate: 0 0; }
+  100% { translate: 0 -4px; }
+}
+@keyframes spriteLean {
+  from { transform: skewX(-2deg); }
+  to { transform: skewX(2deg); }
+}
+
+/* Puertas alineadas al suelo */
+.door {
+  bottom: var(--nivel-suelo);
+  z-index: 4;
+  width: 96px;
+  height: 158px;
+  border: 5px solid #83d9df;
+  border-bottom-width: 6px;
+  border-radius: 7px 7px 0 0;
+  background: linear-gradient(135deg, rgba(18,35,57,.96), rgba(35,76,91,.94) 48%, rgba(11,20,39,.98));
+  box-shadow:
+    inset 0 0 0 4px rgba(151,245,235,.18),
+    0 0 0 3px #17263b,
+    0 6px 4px rgba(0,0,0,.7),
+    0 0 18px rgba(83,220,222,.22);
+  transition: filter .2s, box-shadow .2s;
+}
+
+.door::before {
+  inset: 12px 13px;
+  border: 3px solid rgba(173,255,241,.65);
+  background: repeating-linear-gradient(0deg, transparent 0 13px, rgba(112,229,220,.12) 13px 16px);
+}
+
+.door::after {
+  right: 12px;
+  top: 70px;
+  width: 9px;
+  height: 9px;
+  background: #ffe36e;
+  box-shadow: 0 0 8px #ffe36e, 0 0 0 2px #15263a;
+}
+
+.door.target-door:not(.open) {
+  border-color: #ffe36e;
+  filter: brightness(1.2);
+  animation: doorPulse 1s steps(2, end) infinite;
+  box-shadow:
+    inset 0 0 0 4px rgba(255,227,110,.25),
+    0 0 0 3px #17263b,
+    0 6px 4px rgba(0,0,0,.7),
+    0 0 24px rgba(255,227,110,.65);
+}
+
+@keyframes doorPulse {
+  50% { filter: brightness(1.4); }
+}
+
+.door.open {
+  border-color: #69f0c2;
+  background: linear-gradient(135deg, #102f3a, #176d69, #102239);
+  box-shadow: inset 0 0 22px rgba(105,240,194,.6), 0 0 24px rgba(105,240,194,.7);
+}
+
+.door-label {
+  bottom: calc(var(--nivel-suelo) + 168px);
+  z-index: 5;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: #fff4dc;
+  background: rgba(8, 14, 29, .94);
+  border: 2px solid #83d9df;
+  text-shadow: 2px 2px #101322;
+  box-shadow: 0 4px 0 rgba(0,0,0,.45), 0 0 12px rgba(83,220,222,.25);
+}
+
+/* HUD tipo consola retro. */
+.hud-box {
+  background: rgba(9, 16, 34, .94);
+  border: 3px solid #83d9df;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 2px rgba(131,217,223,.12), 0 5px 0 #050812, 0 0 16px rgba(83,220,222,.16);
+}
+
+#roomName, .minimap-title, #useButton, #panel h2, #winScreen h1 {
+  text-shadow: 2px 2px 0 #172039, 0 0 8px rgba(255,227,110,.25);
+}
+
+.minimap-track {
+  border-color: #83d9df;
+  box-shadow: 0 0 10px rgba(83,220,222,.2);
+}
+
+.map-dot.active {
+  box-shadow: 0 0 5px #ffe36e, 0 0 12px #ffe36e;
+}
+
+#panel {
+  border: 4px solid #83d9df;
+  border-radius: 5px;
+  background: rgba(8, 13, 29, .98);
+  box-shadow: inset 0 0 0 3px rgba(131,217,223,.12), 0 0 0 5px rgba(4,7,17,.65), 0 0 35px rgba(83,220,222,.28);
+}
+
+button {
+  border-radius: 3px;
+  transition: filter .12s, transform .12s;
+}
+button:hover:not(:disabled) {
+  filter: brightness(1.18);
+  box-shadow: 0 0 14px rgba(255,227,110,.35), inset -3px -3px 0 #c89628, 0 4px 0 var(--sombra-8bit);
+}
+
+/* =====================================================
+   CORRECCIÓN DE CONTROLES E INSTRUCCIONES (SIN CUADRO GIGANTE)
+   ===================================================== */
+#controls {
+  position: fixed !important;
+  top: auto !important;
+  left: 18px !important;
+  right: 18px !important;
+  bottom: 16px !important;
+  width: auto !important;
+  height: auto !important;
+  max-height: 60px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  z-index: 25 !important;
+  pointer-events: auto !important;
+}
+
+#controls .control {
+  border-color: #83d9df;
+  background: rgba(8, 13, 29, .94);
+  color: #69f0c2;
+}
+
+#useButton {
+  margin-left: auto !important;
+  background: #ffe36e;
+  border-color: #fff4dc;
+}
+
+#help {
+  position: fixed !important;
+  top: 76px !important;
+  bottom: auto !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  height: auto !important;
+  width: max-content !important;
+  max-width: 92vw !important;
+  padding: 5px 12px !important;
+  font-size: 16px !important;
+  color: var(--crema-8bit);
+  border: 2px solid #83d9df !important;
+  background: rgba(8, 13, 29, .88) !important;
+  text-align: center;
+  z-index: 20 !important;
+  pointer-events: none;
+}
+
+.interact {
+  bottom: 84px !important;
+  border-color: #69f0c2;
+  background: rgba(8, 13, 29, .97);
+  box-shadow: 0 0 18px rgba(105,240,194,.28), 0 5px 0 #050812;
+  z-index: 22;
+}
+
+#winScreen {
+  background: rgba(7, 12, 27, .96);
+  background-image: radial-gradient(circle at 50% 40%, rgba(37,112,116,.25), transparent 55%);
+}
+
+@media (max-width: 720px) {
+  #player {
+    width: 76px;
+    height: 108px;
+    bottom: var(--nivel-suelo);
+  }
+  .door {
+    width: 76px;
+    height: 132px;
+    bottom: var(--nivel-suelo);
+  }
+  .door-label {
+    bottom: calc(var(--nivel-suelo) + 140px);
+    font-size: 7px;
+  }
+  #controls {
+    left: 12px !important;
+    right: 12px !important;
+    bottom: 12px !important;
+    gap: 8px !important;
+  }
+  #help {
+    top: 105px !important;
+    font-size: 14px !important;
+  }
+}

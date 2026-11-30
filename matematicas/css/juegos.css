@@ -1,0 +1,175 @@
+:root {
+  --bg-crema: #f4ebd9;
+  --bg-crema-trans: rgba(244, 235, 217, 0.60);
+  --cafe-oscuro: #5c281c;
+  --cafe-borde: #3a170f;
+  --naranja-zorro: #d96b27;
+  --dorado-hoja: #e5a93c;
+  --texto-claro: #fdf6e9;
+  --texto-oscuro: #2b130d;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+body {
+  font-family: 'VT323', monospace;
+  min-height: 100vh;
+  padding: 2.5rem;
+  color: var(--texto-oscuro);
+  background-color: #3a170f;
+  background-image: url('../img/fondo-minijuegos.png');
+  background-size: cover;
+  background-position: 75% center;
+  background-attachment: fixed;
+}
+
+header {
+  max-width: 900px;
+  margin: 2rem auto 2rem auto;
+}
+
+h1 {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 1.7rem;
+  color: var(--dorado-hoja);
+  text-shadow:
+    3px 3px 0px var(--cafe-borde),
+    -1px -1px 0px var(--cafe-borde),
+    1px -1px 0px var(--cafe-borde),
+    -1px 1px 0px var(--cafe-borde);
+  margin-bottom: 1rem;
+  margin-top: 6rem;
+}
+
+.descripcion {
+  font-size: 1.45rem;
+  line-height: 1.25;
+  background-color: var(--bg-crema-trans);
+  color: var(--texto-oscuro);
+  margin-top: 1rem;
+  padding: 3rem 3rem;
+  box-shadow:
+    0 -4px 0 0 var(--cafe-borde),
+    0 4px 0 0 var(--cafe-borde),
+    -4px 0 0 0 var(--cafe-borde),
+    4px 0 0 0 var(--cafe-borde),
+    0 8px 0 0 rgba(0, 0, 0, 0.35);
+}
+
+#catalogo {
+  max-width: 900px;
+  margin: 1rem auto 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.8rem;
+}
+
+.juego {
+  background-color: var(--bg-crema-trans);
+  color: var(--texto-oscuro);
+  padding: 2.4rem 1.5rem 1.5rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  box-shadow:
+    inset -4px -4px 0px 0px #d8c8aa,
+    0 -4px 0 0 var(--cafe-borde),
+    0 4px 0 0 var(--cafe-borde),
+    -4px 0 0 0 var(--cafe-borde),
+    4px 0 0 0 var(--cafe-borde),
+    0 8px 0 0 rgba(0, 0, 0, 0.35);
+}
+
+.juego h2 {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--cafe-oscuro);
+}
+
+.juego p {
+  font-size: 1.35rem;
+  line-height: 1.2;
+  color: var(--texto-oscuro);
+}
+
+/* Boton de jugar */
+.boton {
+  align-self: flex-start;
+  display: inline-block;
+  text-decoration: none;
+  font-family: 'Press Start 2P', cursive;
+  font-size: 0.8rem;
+  background-color: var(--cafe-oscuro);
+  color: var(--texto-claro);
+  padding: 0.85rem 1.4rem;
+  cursor: pointer;
+  transition: transform 0.1s;
+  box-shadow:
+    inset -3px -3px 0px 0px var(--cafe-borde),
+    inset 3px 3px 0px 0px #7d3a2a,
+    0 -3px 0 0 var(--cafe-borde),
+    0 3px 0 0 var(--cafe-borde),
+    -3px 0 0 0 var(--cafe-borde),
+    3px 0 0 0 var(--cafe-borde);
+}
+
+.boton:hover {
+  background-color: var(--naranja-zorro);
+  box-shadow:
+    inset -3px -3px 0px 0px #9e4714,
+    inset 3px 3px 0px 0px #f28c4b,
+    0 -3px 0 0 var(--cafe-borde),
+    0 3px 0 0 var(--cafe-borde),
+    -3px 0 0 0 var(--cafe-borde),
+    3px 0 0 0 var(--cafe-borde);
+}
+
+.boton:active {
+  transform: translateY(3px);
+}
+
+.boton.salir {
+position: fixed;
+top:20px;
+left:20px;
+z-index: 1000;
+display: inline-block;
+text-decoration: none;
+font-family: 'Press Start 2P', cursive;
+font-size: 0.8rem;
+background-color: var(--cafe-oscuro);
+color: var(--texto-claro);
+padding: 0.85rem 1.4rem;
+cursor: pointer;
+transition: transform 0.1s;
+box-shadow:
+    inset -3px -3px 0px 0px var(--cafe-borde),
+    inset 3px 3px 0px 0px #7d3a2a,
+    0 -3px 0 0 var(--cafe-borde),
+    0 3px 0 0 var(--cafe-borde),
+    -3px 0 0 0 var(--cafe-borde),
+    3px 0 0 0 var(--cafe-borde);
+}
+
+.boton.salir:hover {
+  background-color: var(--naranja-zorro);
+  box-shadow:
+    inset -3px -3px 0px 0px #9e4714,
+    inset 3px 3px 10px 10px #f28c4b,
+    0 -3px 0 0 var(--cafe-borde),
+    0 3px 0 0 var(--cafe-borde),
+    -3px 0 0 0 var(--cafe-borde),
+    3px 0 0 0 var(--cafe-borde);
+}
+
+.boton.salir:active {
+  transform: translateY(3px);
+}

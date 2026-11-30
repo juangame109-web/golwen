@@ -1,0 +1,212 @@
+@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap");
+
+:root {
+  --titulos: "Press Start 2P", "Courier New", monospace;
+  --cuerpo: "VT323", "Courier New", monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* Todo lo que sea imagen o marco se escala sin suavizar (pixeles duros) */
+html {
+  scroll-behavior: smooth;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+body {
+  font-family: var(--cuerpo);
+  font-size: 24px;
+  font-weight: normal;
+  line-height: 1.25;
+  color: #4a2c14;
+  background: #6db6ea;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+#cielo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ---------- Tronco (menú) ---------- */
+.arbol {
+  position: fixed;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 320px;
+  height: 100vh;
+  padding: 28px 14px;
+  background: #80552f url("../img/interfaz/corteza.png") 0 0 / 320px 256px repeat-y;
+  border-right: 8px solid #3f2615;
+  box-shadow: inset -8px 0 0 #0000003d, inset 8px 0 0 #ffffff1a;
+  overflow: hidden;
+}
+.logo {
+  font-family: var(--titulos);
+  font-size: 32px;
+  color: #fff;
+  text-align: center;
+  text-shadow: 4px 4px #173d18;
+  margin: 12px 0 40px;
+}
+
+/* ---------- Marcos pixelados (9-slice) ---------- */
+nav a,
+.boton,
+.cuenta a {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  color: #fff;
+  border: 12px solid transparent;
+}
+nav a {
+  margin: 16px 0;
+  padding: 8px 0;
+  font-family: var(--titulos);
+  font-size: 16px;
+  line-height: 1.6;
+  text-shadow: 2px 2px #3f2615;
+  background: #b57a45 padding-box;
+  border-image: url("../img/interfaz/nav.png") 3 fill / 12px stretch;
+}
+nav a:hover { background-color: #cf9158; border-image-source: url("../img/interfaz/nav-hover.png"); }
+
+.boton,
+.cuenta a {
+  background: #6aa84f padding-box;
+  border-image: url("../img/interfaz/boton.png") 3 fill / 12px stretch;
+  text-shadow: 2px 2px #2f5d22;
+}
+.boton {
+  display: inline-block;
+  padding: 6px 8px;
+  font-family: var(--titulos);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.boton:hover,
+.cuenta a:hover {
+  background-color: #83c765;
+  border-image-source: url("../img/interfaz/boton-hover.png");
+}
+.boton:active,
+.cuenta a:active { transform: translateY(4px); }
+
+.cuenta {
+  margin-top: 32px;
+  padding: 4px;
+  text-align: center;
+  background: #80552f padding-box;
+  border: 12px solid transparent;
+  border-image: url("../img/interfaz/caja.png") 3 fill / 12px stretch;
+}
+.saludo {
+  color: #fff3d5;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.cuenta a {
+  margin: 10px 0;
+  padding: 2px 4px;
+  font-size: 24px;
+}
+
+/* ---------- Contenido ---------- */
+main {
+  position: relative;
+  z-index: 1;
+  margin-left: 320px;
+  padding: 24px 32px;
+}
+section {
+  min-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+}
+.panel {
+  max-width: 720px;
+  padding: 8px 12px;
+  background: #f7e3b0 padding-box;
+  border: 20px solid transparent;
+  border-image: url("../img/interfaz/panel.png") 5 fill / 20px stretch;
+  filter: drop-shadow(8px 8px 0 #0000004d);
+}
+h1, h2, h3 {
+  font-family: var(--titulos);
+  font-weight: normal;
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+h1 { font-size: 24px; }
+h2, h3 { font-size: 16px; }
+.subtitulo {
+  color: #a0521d;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+p { margin-bottom: 16px; }
+
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+  max-width: 920px;
+}
+.icono {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 8px;
+}
+
+.fila-inicio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* ---------- Móvil ---------- */
+@media (max-width: 760px) {
+  .arbol {
+    position: relative;
+    width: 100%;
+    height: auto;
+    padding: 12px;
+    background-repeat: repeat;
+    border-right: 0;
+    border-bottom: 8px solid #3f2615;
+  }
+  .logo { font-size: 24px; margin: 4px 0 12px; }
+  nav a { margin: 8px 0; }
+  main { margin-left: 0; padding: 16px; }
+  section { min-height: 75vh; }
+  h1 { font-size: 16px; }
+  .cuenta { margin-top: 12px; }
+}
+
+/* Rejilla sutil de pixeles sobre toda la página (alineada a 4px) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background-image:
+    linear-gradient(#0000000a 1px, transparent 1px),
+    linear-gradient(90deg, #0000000a 1px, transparent 1px);
+  background-size: 4px 4px;
+}

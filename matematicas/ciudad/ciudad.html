@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Construye la ciudad | Golwen</title>
+    <link rel="stylesheet" href="ciudad.css">
+</head>
+<body>
+
+    <header class="barra-superior">
+        <div class="identidad">
+            <h1>GOLWEN</h1>
+            <p>Constructor de ciudades</p>
+        </div>
+
+        <div class="recurso">
+            <span> Madera</span>
+            <strong id="madera">150</strong>
+        </div>
+
+        <div class="recurso">
+            <span>Piedra</span>
+            <strong id="piedra">80</strong>
+        </div>
+
+        <div class="recurso">
+            <span> Créditos matemáticos</span>
+            <strong id="creditos">50</strong>
+        </div>
+    </header>
+
+    <section class="objetivos">
+        <h2>Objetivo de construcción</h2>
+        <p id="objetivo">
+            Coloca 3 casas en (20, -10), (-30, 25) y (40, 10).
+        </p>
+    </section>
+
+    <main class="zona-principal">
+
+        <section class="mapa">
+            <div class="encabezado-mapa">
+                <h2>Plano cartesiano</h2>
+                <p>Selecciona una coordenada para construir.</p>
+            </div>
+
+            <canvas
+                id="plano"
+                aria-label="Plano cartesiano interactivo. Haz clic para seleccionar una coordenada."
+            ></canvas>
+
+            <div class="estado">
+                <p>
+                    Coordenada seleccionada:
+                    <strong id="coordenada">(—, —)</strong>
+                </p>
+
+                <p id="mensaje" aria-live="polite">
+                    Selecciona una construcción y elige una ubicación.
+                </p>
+
+                <button id="construir">Construir</button>
+            </div>
+        </section>
+
+        <aside class="panel-construccion">
+            <h2>Construcciones</h2>
+            <p>Selecciona qué deseas colocar.</p>
+
+            <button class="edificio seleccionado"
+                    data-tipo="casa"
+                    data-costo="10">
+                Casa básica
+                <span>10 créditos</span>
+            </button>
+
+            <button class="edificio"
+                    data-tipo="taller"
+                    data-costo="15">
+                Taller
+                <span>15 créditos</span>
+            </button>
+
+            <button class="edificio"
+                    data-tipo="granja"
+                    data-costo="20">
+                Granja
+                <span>20 créditos</span>
+            </button>
+
+            <div class="informacion">
+                <h3>Construcción elegida</h3>
+                <p id="edificio-elegido">Casa básica</p>
+                <p id="costo-elegido">Costo: 10 créditos</p>
+            </div>
+
+            <div class="progreso">
+                <h3>Progreso</h3>
+                <p>Casas construidas:
+                    <strong id="casas">0/3</strong>
+                </p>
+                <p>Puntos:
+                    <strong id="puntos">0</strong>
+                </p>
+            </div>
+        </aside>
+
+    </main>
+
+    <footer>
+        <a href="../minijuegos.html">Volver a los minijuegos</a>
+    </footer>
+
+    <script src="ciudad.js"></script>
+</body>
+</html>

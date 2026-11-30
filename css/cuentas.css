@@ -1,0 +1,138 @@
+@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap");
+
+:root {
+  --titulos: "Press Start 2P", "Courier New", monospace;
+  --cuerpo: "VT323", "Courier New", monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+body {
+  font-family: var(--cuerpo);
+  font-size: 24px;
+  font-weight: normal;
+  line-height: 1.25;
+  color: #4a2c14;
+  background: #6db6ea;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+.contenedor-cuenta {
+  width: 100%;
+  max-width: 480px;
+  padding: 12px 16px;
+  background: #f7e3b0 padding-box;
+  border: 20px solid transparent;
+  border-image: url("../img/interfaz/panel.png") 5 fill / 20px stretch;
+  filter: drop-shadow(8px 8px 0 #0000004d);
+}
+
+.logo-cuenta {
+  font-family: var(--titulos);
+  font-size: 24px;
+  color: #a0521d;
+  text-align: center;
+  text-shadow: 2px 2px #fde6b4;
+  margin-bottom: 16px;
+}
+
+h1 {
+  font-family: var(--titulos);
+  font-weight: normal;
+  font-size: 16px;
+  line-height: 1.6;
+  margin-bottom: 20px;
+  color: #a0521d;
+  text-align: center;
+}
+
+label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+input {
+  width: 100%;
+  padding: 2px 6px;
+  margin-bottom: 16px;
+  background: #fff padding-box;
+  border: 8px solid transparent;
+  border-image: url("../img/interfaz/campo.png") 2 fill / 8px stretch;
+  font-family: var(--cuerpo);
+  font-size: 24px;
+  color: #4a2c14;
+}
+input:focus { outline: 4px solid #6aa84f; outline-offset: 0; }
+
+button[type="submit"] {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px;
+  color: white;
+  text-align: center;
+  background: #6aa84f padding-box;
+  border: 12px solid transparent;
+  border-image: url("../img/interfaz/boton.png") 3 fill / 12px stretch;
+  text-shadow: 2px 2px #2f5d22;
+  cursor: pointer;
+  font-family: var(--titulos);
+  font-size: 16px;
+  line-height: 1.6;
+}
+button[type="submit"]:hover {
+  background-color: #83c765;
+  border-image-source: url("../img/interfaz/boton-hover.png");
+}
+button[type="submit"]:active { transform: translateY(4px); }
+
+.mensaje {
+  padding: 8px;
+  margin-bottom: 16px;
+  background: #f4cccc;
+  border: 4px solid #cc4125;
+  box-shadow: 4px 4px #0003;
+  color: #78281f;
+  font-size: 22px;
+  text-align: center;
+}
+
+.enlace {
+  text-align: center;
+  margin-top: 16px;
+  font-size: 22px;
+}
+.enlace a {
+  color: #a0521d;
+  text-decoration: underline;
+}
+
+/* Botón cuadrado: se mantiene así para respetar los colores en línea de inicio.php */
+.boton-cuenta {
+  display: block;
+  text-align: center;
+  margin-top: 16px;
+  padding: 10px;
+  color: white;
+  background: #b57a45;
+  border: 4px solid #3f2615;
+  text-decoration: none;
+  font-family: var(--titulos);
+  font-size: 16px;
+  line-height: 1.6;
+  text-shadow: 2px 2px #3f2615;
+  box-shadow: 4px 4px #2f2116;
+}
+.boton-cuenta:hover { background: #cf9158; }
+.boton-cuenta:active { transform: translate(4px, 4px); box-shadow: none; }

@@ -1,0 +1,24 @@
+.mapa,
+.panel-construccion {
+    min-width: 0;
+    padding: 15px;
+    background: #303b4a;
+    border: 1px solid #697586;
+    border-radius: 8px;
+}
+
+.encabezado-mapa h2,
+.encabezado-mapa p {
+    margin-top: 4px;
+}
+
+#plano {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #d8c29d;
+    border: 2px solid #151b24;
+    border-radius: 5px;
+    cursor: crosshair;
+    touch-action: manipulation;
+}
