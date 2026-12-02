@@ -24,6 +24,11 @@ body {
   margin: 0;
   width: 100%;
   height: 100%;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   background: var(--bg-noche);
   color: var(--crema-8bit);
   font-family: 'VT323', 'Courier New', monospace;
@@ -31,8 +36,9 @@ body {
 }
 
 #game {
-  width: 100vw;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   position: relative;
   overflow: hidden;
   background: linear-gradient(
@@ -58,7 +64,7 @@ body {
   will-change: transform;
 
   background-image: url("fondo-laboratorio.jpg");
-  background-size: 100vw 100%;
+  background-size: auto 100%;
   background-repeat: repeat-x;
   background-position: left bottom;
 }
@@ -680,7 +686,7 @@ button.wrong-btn {
 /* El escenario se repite horizontalmente para acompañar el recorrido. */
 #world {
   background-image: linear-gradient(rgba(8, 12, 28, .12), rgba(8, 12, 28, .18)), url('fondo-laboratorio.jpg');
-  background-size: 100vw 100vh;
+  background-size: auto 100%;
   background-repeat: repeat-x;
   background-position: left bottom;
 }
@@ -956,4 +962,139 @@ button:hover:not(:disabled) {
     top: 105px !important;
     font-size: 14px !important;
   }
+}
+
+/* =====================================================
+   ADAPTACIÓN A CELULAR, TABLET Y PC
+   (bloque final: se apoya en las reglas anteriores)
+   ===================================================== */
+
+/* --- Controles táctiles: sin selección de texto, sin menú al mantener presionado --- */
+#controls,
+#controls button,
+.control,
+#useButton {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+#useButton { touch-action: manipulation; }
+
+button { touch-action: manipulation; }
+
+/* --- Zona segura (notch / barra de gestos) --- */
+#controls {
+  left: calc(18px + env(safe-area-inset-left, 0px)) !important;
+  right: calc(18px + env(safe-area-inset-right, 0px)) !important;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+}
+.hud {
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: calc(12px + env(safe-area-inset-left, 0px));
+  right: calc(12px + env(safe-area-inset-right, 0px));
+}
+.interact { bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
+
+/* --- Panel de retos: nunca más alto que la pantalla --- */
+#panel {
+  max-height: 92vh;
+  max-height: 92dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#panel .answers button,
+.answers button { overflow-wrap: anywhere; min-height: 48px; }
+
+#winScreen { overflow-y: auto; }
+
+/* --- Pantallas táctiles: sin ayuda de teclado, botones más grandes --- */
+@media (hover: none) and (pointer: coarse) {
+  #help { display: none !important; }
+  .control { width: 68px; height: 56px; font-size: 26px; }
+  #useButton { min-height: 56px; min-width: 124px; }
+  button:hover:not(:disabled) { filter: none; }
+  #controls { gap: 14px !important; }
+}
+
+/* --- Pantallas grandes (PC / TV): personaje y puertas más grandes --- */
+@media (min-height: 900px) {
+  #player { width: 120px; height: 169px; }
+  .door { width: 120px; height: 198px; }
+  .door::after { top: 88px; width: 11px; height: 11px; }
+  .door-label { bottom: calc(var(--nivel-suelo) + 210px); font-size: 11px; }
+  .hud-box { font-size: 22px; }
+  #roomName { font-size: 13px; }
+  #hintText { font-size: 21px; }
+}
+@media (min-height: 1200px) {
+  #player { width: 150px; height: 211px; }
+  .door { width: 150px; height: 248px; }
+  .door::after { top: 110px; }
+  .door-label { bottom: calc(var(--nivel-suelo) + 262px); font-size: 13px; }
+}
+
+/* --- Tablet vertical / celular vertical --- */
+@media (max-width: 720px) {
+  .interact {
+    white-space: normal;
+    width: max-content;
+    max-width: 92vw;
+    font-size: 18px;
+    padding: 6px 12px;
+  }
+  #panel { padding: 16px; }
+  #panel h2 { font-size: 10px; }
+  #question { font-size: 22px; margin: 10px 0 14px; }
+  .answers { gap: 10px; }
+  #hintText { max-width: 100%; text-align: left; flex: 1 1 100%; order: 2; }
+  .hud-box:first-child { flex: 1 1 auto; }
+  #winScreen h1 { font-size: 16px; line-height: 1.5; }
+  #winScreen p, #finalStats { font-size: 20px; }
+}
+
+/* --- Celulares angostos: respuestas en una sola columna si no caben --- */
+@media (max-width: 420px) {
+  .answers button { font-size: 19px; padding: 8px 6px; }
+  .control { width: 60px; }
+  #useButton { min-width: 104px; font-size: 10px; }
+}
+@media (max-width: 340px) {
+  .answers { grid-template-columns: 1fr; }
+}
+
+/* --- Celular horizontal (poca altura) --- */
+@media (max-height: 500px) {
+  .hud { top: calc(6px + env(safe-area-inset-top, 0px)); gap: 6px; flex-wrap: nowrap; }
+  .hud-box { padding: 4px 8px; font-size: 15px; line-height: 1.15; border-width: 3px; }
+  #roomName { font-size: 9px; margin-bottom: 2px; }
+  .minimap-box { order: 0; max-width: 260px; width: auto; }
+  .minimap-title { font-size: 7px; margin-bottom: 4px; }
+  #hintText { max-width: 34vw; font-size: 14px; text-align: right; order: 0; flex: 0 1 auto; }
+
+  #player { width: 64px; height: 90px; }
+  .door { width: 66px; height: 112px; }
+  .door::after { top: 48px; right: 9px; width: 7px; height: 7px; }
+  .door-label { bottom: calc(var(--nivel-suelo) + 120px); font-size: 7px; padding: 3px 6px; }
+
+  #controls { bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important; }
+  .control { width: 60px; height: 46px; }
+  #useButton { min-height: 46px; }
+  .interact { bottom: calc(62px + env(safe-area-inset-bottom, 0px)) !important; font-size: 16px; padding: 4px 10px; }
+
+  #panel { padding: 10px 14px; width: min(560px, 92vw); }
+  #panel h2 { font-size: 9px; margin-bottom: 6px; }
+  #question { font-size: 19px; margin: 6px 0 10px; }
+  .answers { gap: 8px; }
+  .answers button { min-height: 40px; font-size: 18px; padding: 6px 8px; }
+  #message { font-size: 17px; min-height: 18px; margin-top: 6px; }
+  #closePanel { margin-top: 8px; padding: 6px 12px; font-size: 18px; }
+  #winScreen { gap: 8px; padding: 10px; }
+  #winScreen h1 { font-size: 15px; }
+  #winScreen p, #finalStats { font-size: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .door.target-door:not(.open), #player.walking, #player.walking .player-sprite,
+  .torch::before, #world::after, .interact { animation: none !important; }
 }

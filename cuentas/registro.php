@@ -57,16 +57,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     <form method="POST" action="registro.php">
         <label>Nombre completo:</label>
-        <input type="text" name="nombre" maxlength="100" required>
+        <input type="text" name="nombre" maxlength="100" autocomplete="name" enterkeyhint="next" required>
 
         <label>Nombre de usuario:</label>
-        <input type="text" name="usuario" maxlength="50" required>
+        <input type="text" name="usuario" maxlength="50" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" required>
 
         <label>Correo electrónico:</label>
-        <input type="email" name="correo" maxlength="100" required>
+        <input type="email" name="correo" maxlength="100" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" required>
 
         <label>Contraseña:</label>
-        <input type="password" name="password" required>
+        <input type="password" name="password" autocomplete="new-password" enterkeyhint="go" required>
 
         <button type="submit">Crear cuenta</button>
     </form>

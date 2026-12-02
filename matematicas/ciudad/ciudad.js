@@ -107,8 +107,11 @@ function dibujarPlano() {
         const puntoY = convertirAPantalla(0, i);
 
         if (i !== 0) {
-            ctx.fillText(i, puntoX.x, origen.y + 5);
-            ctx.fillText(i, origen.x - 14, puntoY.y - 6);
+            // Las etiquetas de los extremos (-50 y 50) se mantienen dentro del plano para que no se corten
+            const etiquetaX = Math.max(14, Math.min(ancho - 14, puntoX.x));
+            const etiquetaY = Math.max(0, Math.min(ancho - 12, puntoY.y - 6));
+            ctx.fillText(i, etiquetaX, origen.y + 5);
+            ctx.fillText(i, origen.x - 14, etiquetaY);
         }
     }
 
@@ -289,6 +292,24 @@ botonConstruir.addEventListener("click", () => {
     dibujarPlano();
 });
 
-window.addEventListener("resize", prepararPlano);
+// Solo se redibuja si cambió el ancho real del plano. En el celular, "resize" se dispara
+// al hacer scroll (la barra del navegador sube y baja) y no hace falta recalcular nada.
+let anchoPlano = 0;
+function ajustarSiCambio() {
+    const ancho = plano.clientWidth;
+    if (ancho === anchoPlano) return;
+    anchoPlano = ancho;
+    prepararPlano();
+}
 
+window.addEventListener("resize", ajustarSiCambio);
+window.addEventListener("orientationchange", () => setTimeout(ajustarSiCambio, 250));
+if ("ResizeObserver" in window) {
+    new ResizeObserver(ajustarSiCambio).observe(plano);
+}
+
+// El tamaño del plano depende del CSS (que usa la fuente cargada): se vuelve a ajustar al terminar de cargar
+window.addEventListener("load", ajustarSiCambio);
+
+anchoPlano = plano.clientWidth;
 prepararPlano();

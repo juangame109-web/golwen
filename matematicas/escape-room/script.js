@@ -187,7 +187,7 @@ function updateHUD() {
   } else {
     const label = nextDoor === TOTAL_DOORS - 1 ? 'SALIDA FINAL' : `PUERTA ${nextDoor + 1}`;
     roomName.textContent = label;
-    hintText.textContent = `Avanza hacia ${nextDoor === TOTAL_DOORS - 1 ? 'la Salida' : `la Puerta ${nextDoor + 1}`} y presiona E.`;
+    hintText.textContent = `Avanza hacia ${nextDoor === TOTAL_DOORS - 1 ? 'la Salida' : `la Puerta ${nextDoor + 1}`} y presiona E o USAR.`;
   }
   updateMinimap();
 }
@@ -344,9 +344,20 @@ document.addEventListener('keyup', event => {
   if (event.key === 'ArrowRight' || event.key.toLowerCase() === 'd') setDirection('right', false);
 });
 
-window.addEventListener('blur', () => {
+function soltarMovimiento() {
   movingLeft = false;
   movingRight = false;
+}
+
+window.addEventListener('blur', soltarMovimiento);
+
+// Si el celular cambia de app o se bloquea con un botón presionado, el personaje no debe seguir caminando
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) soltarMovimiento();
+});
+window.addEventListener('orientationchange', () => {
+  soltarMovimiento();
+  setTimeout(renderPlayer, 250);
 });
 
 window.addEventListener('resize', renderPlayer);
@@ -364,6 +375,9 @@ function bindHold(button, direction) {
 
 bindHold(document.getElementById('leftButton'), 'left');
 bindHold(document.getElementById('rightButton'), 'right');
+
+// Evita el menú contextual (mantener presionado) sobre los controles táctiles
+document.getElementById('controls').addEventListener('contextmenu', event => event.preventDefault());
 
 document.getElementById('useButton').addEventListener('click', openChallenge);
 document.getElementById('closePanel').addEventListener('click', () => {

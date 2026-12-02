@@ -57,10 +57,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     <form method="POST" action="login.php">
         <label>Usuario o correo electrónico:</label>
-        <input type="text" name="identificador" required>
+        <input type="text" name="identificador" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" required>
 
         <label>Contraseña:</label>
-        <input type="password" name="password" required>
+        <input type="password" name="password" autocomplete="current-password" enterkeyhint="go" required>
 
         <button type="submit">Iniciar sesión</button>
     </form>

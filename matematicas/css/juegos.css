@@ -17,16 +17,33 @@
   image-rendering: crisp-edges;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
-  font-family: 'VT323', monospace;
+  font-family: 'VT323', 'Courier New', monospace;
   min-height: 100vh;
+  min-height: 100dvh;
   padding: 2.5rem;
   color: var(--texto-oscuro);
+  background-color: #3a170f;
+  overflow-x: hidden;
+}
+
+/* Fondo fijo (en iOS "background-attachment: fixed" se ignora, por eso va aquí) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
   background-color: #3a170f;
   background-image: url('../img/fondo-minijuegos.png');
   background-size: cover;
   background-position: 75% center;
-  background-attachment: fixed;
+  background-repeat: no-repeat;
 }
 
 header {
@@ -35,7 +52,7 @@ header {
 }
 
 h1 {
-  font-family: 'Press Start 2P', cursive;
+  font-family: 'Press Start 2P', 'Courier New', monospace;
   font-size: 1.7rem;
   color: var(--dorado-hoja);
   text-shadow:
@@ -88,7 +105,7 @@ h1 {
 }
 
 .juego h2 {
-  font-family: 'Press Start 2P', cursive;
+  font-family: 'Press Start 2P', 'Courier New', monospace;
   font-size: 0.95rem;
   line-height: 1.4;
   color: var(--cafe-oscuro);
@@ -105,11 +122,12 @@ h1 {
   align-self: flex-start;
   display: inline-block;
   text-decoration: none;
-  font-family: 'Press Start 2P', cursive;
+  font-family: 'Press Start 2P', 'Courier New', monospace;
   font-size: 0.8rem;
   background-color: var(--cafe-oscuro);
   color: var(--texto-claro);
   padding: 0.85rem 1.4rem;
+  min-height: 48px;
   cursor: pointer;
   transition: transform 0.1s;
   box-shadow:
@@ -138,12 +156,12 @@ h1 {
 
 .boton.salir {
 position: fixed;
-top:20px;
-left:20px;
+top: calc(20px + env(safe-area-inset-top, 0px));
+left: calc(20px + env(safe-area-inset-left, 0px));
 z-index: 1000;
 display: inline-block;
 text-decoration: none;
-font-family: 'Press Start 2P', cursive;
+font-family: 'Press Start 2P', 'Courier New', monospace;
 font-size: 0.8rem;
 background-color: var(--cafe-oscuro);
 color: var(--texto-claro);
@@ -172,4 +190,76 @@ box-shadow:
 
 .boton.salir:active {
   transform: translateY(3px);
+}
+
+/* ---------- Tablet ---------- */
+@media (max-width: 900px) {
+  body { padding: 2rem 1.5rem; }
+  h1 { margin-top: 5rem; }
+}
+
+/* ---------- Móvil ---------- */
+@media (max-width: 600px) {
+  body {
+    padding: 1rem;
+    padding-left: calc(1rem + env(safe-area-inset-left, 0px));
+    padding-right: calc(1rem + env(safe-area-inset-right, 0px));
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+  header { margin: 1rem auto; }
+  h1 {
+    font-size: 1.25rem;
+    line-height: 1.4;
+    margin-top: 4.5rem;
+    overflow-wrap: anywhere;
+  }
+  .descripcion {
+    font-size: 1.3rem;
+    padding: 1.25rem 1rem;
+  }
+  #catalogo {
+    grid-template-columns: 1fr;
+    gap: 1.4rem;
+    margin-top: 1.5rem;
+    padding-bottom: 1rem;
+  }
+  .juego { padding: 1.6rem 1.1rem 1.2rem 1.1rem; }
+  .juego h2 { font-size: 0.85rem; }
+  .boton { align-self: stretch; text-align: center; }
+  .boton.salir {
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    left: calc(12px + env(safe-area-inset-left, 0px));
+    font-size: 0.7rem;
+    padding: 0.7rem 1rem;
+  }
+}
+
+/* Celular horizontal */
+@media (max-height: 500px) and (orientation: landscape) {
+  h1 { margin-top: 3.5rem; }
+}
+
+/* En pantallas táctiles el hover no debe quedarse "pegado" */
+@media (hover: none) {
+  .boton:hover {
+    background-color: var(--cafe-oscuro);
+    box-shadow:
+      inset -3px -3px 0px 0px var(--cafe-borde),
+      inset 3px 3px 0px 0px #7d3a2a,
+      0 -3px 0 0 var(--cafe-borde),
+      0 3px 0 0 var(--cafe-borde),
+      -3px 0 0 0 var(--cafe-borde),
+      3px 0 0 0 var(--cafe-borde);
+  }
+  .boton.salir:hover {
+    background-color: var(--cafe-oscuro);
+    box-shadow:
+      inset -3px -3px 0px 0px var(--cafe-borde),
+      inset 3px 3px 0px 0px #7d3a2a,
+      0 -3px 0 0 var(--cafe-borde),
+      0 3px 0 0 var(--cafe-borde),
+      -3px 0 0 0 var(--cafe-borde),
+      3px 0 0 0 var(--cafe-borde);
+  }
+  .boton:active, .boton.salir:active { background-color: var(--naranja-zorro); }
 }

@@ -12,6 +12,9 @@ html {
   scroll-behavior: smooth;
   image-rendering: crisp-edges;
   image-rendering: pixelated;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -23,7 +26,10 @@ body {
   background: #6db6ea;
   -webkit-font-smoothing: none;
   font-smooth: never;
+  overflow-x: hidden;
 }
+
+img { max-width: 100%; height: auto; }
 
 #cielo {
   position: fixed;
@@ -41,11 +47,14 @@ body {
   left: 0;
   width: 320px;
   height: 100vh;
+  height: 100dvh;
   padding: 28px 14px;
   background: #80552f url("../img/interfaz/corteza.png") 0 0 / 320px 256px repeat-y;
   border-right: 8px solid #3f2615;
   box-shadow: inset -8px 0 0 #0000003d, inset 8px 0 0 #ffffff1a;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .logo {
   font-family: var(--titulos);
@@ -69,6 +78,7 @@ nav a,
 nav a {
   margin: 16px 0;
   padding: 8px 0;
+  min-height: 48px;
   font-family: var(--titulos);
   font-size: 16px;
   line-height: 1.6;
@@ -76,7 +86,10 @@ nav a {
   background: #b57a45 padding-box;
   border-image: url("../img/interfaz/nav.png") 3 fill / 12px stretch;
 }
-nav a:hover { background-color: #cf9158; border-image-source: url("../img/interfaz/nav-hover.png"); }
+@media (hover: hover) {
+  nav a:hover { background-color: #cf9158; border-image-source: url("../img/interfaz/nav-hover.png"); }
+}
+nav a:active { background-color: #cf9158; border-image-source: url("../img/interfaz/nav-hover.png"); }
 
 .boton,
 .cuenta a {
@@ -86,15 +99,18 @@ nav a:hover { background-color: #cf9158; border-image-source: url("../img/interf
 }
 .boton {
   display: inline-block;
+  min-height: 48px;
   padding: 6px 8px;
   font-family: var(--titulos);
   font-size: 16px;
   line-height: 1.6;
 }
-.boton:hover,
-.cuenta a:hover {
-  background-color: #83c765;
-  border-image-source: url("../img/interfaz/boton-hover.png");
+@media (hover: hover) {
+  .boton:hover,
+  .cuenta a:hover {
+    background-color: #83c765;
+    border-image-source: url("../img/interfaz/boton-hover.png");
+  }
 }
 .boton:active,
 .cuenta a:active { transform: translateY(4px); }
@@ -115,6 +131,7 @@ nav a:hover { background-color: #cf9158; border-image-source: url("../img/interf
 .cuenta a {
   margin: 10px 0;
   padding: 2px 4px;
+  min-height: 48px;
   font-size: 24px;
 }
 
@@ -127,12 +144,14 @@ main {
 }
 section {
   min-height: 90vh;
+  min-height: 90dvh;
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 24px;
 }
 .panel {
+  width: 100%;
   max-width: 720px;
   padding: 8px 12px;
   background: #f7e3b0 padding-box;
@@ -179,23 +198,114 @@ p { margin-bottom: 16px; }
   html { scroll-behavior: auto; }
 }
 
-/* ---------- Móvil ---------- */
-@media (max-width: 760px) {
+/* ---------- Pantallas grandes (PC / TV) ---------- */
+@media (min-width: 1500px) {
+  main { padding: 32px 48px; }
+  .panel { max-width: 800px; }
+  .tarjetas { max-width: 1100px; }
+}
+
+/* ---------- Tablet / laptop chica: menú lateral más angosto ---------- */
+@media (max-width: 1024px) {
+  .arbol {
+    width: 240px;
+    padding: 20px 10px;
+    background-size: 240px 192px;
+  }
+  .logo { font-size: 24px; margin: 8px 0 28px; }
+  nav a { font-size: 13px; }
+  main { margin-left: 240px; padding: 20px 24px; }
+}
+
+/* ---------- Móvil (vertical) y celular horizontal ---------- */
+@media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
   .arbol {
     position: relative;
     width: 100%;
     height: auto;
     padding: 12px;
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    padding-left: calc(12px + env(safe-area-inset-left, 0px));
+    padding-right: calc(12px + env(safe-area-inset-right, 0px));
+    background-size: 320px 256px;
     background-repeat: repeat;
     border-right: 0;
     border-bottom: 8px solid #3f2615;
+    overflow: visible;
   }
   .logo { font-size: 24px; margin: 4px 0 12px; }
-  nav a { margin: 8px 0; }
-  main { margin-left: 0; padding: 16px; }
-  section { min-height: 75vh; }
+
+  /* los dos enlaces del menú van lado a lado */
+  nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  nav a {
+    margin: 2px 0;
+    padding: 4px 0;
+    min-height: 44px;
+    font-size: 12px;
+    border-width: 9px;            /* 3 px del arte x 3 = escala exacta, sin deformar */
+    border-image-width: 9px;
+  }
+
+  main {
+    margin-left: 0;
+    padding: 16px;
+    padding-left: calc(16px + env(safe-area-inset-left, 0px));
+    padding-right: calc(16px + env(safe-area-inset-right, 0px));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+  section { min-height: 75vh; min-height: 75dvh; }
   h1 { font-size: 16px; }
-  .cuenta { margin-top: 12px; }
+  /* caja de cuenta: saludo arriba y los dos botones lado a lado */
+  .cuenta {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 8px;
+    border-width: 9px;
+    border-image-width: 9px;
+  }
+  .saludo { grid-column: 1 / -1; margin: 4px 0; }
+  .cuenta a {
+    margin: 4px 0;
+    min-height: 44px;
+    font-size: 20px;
+    border-width: 9px;
+    border-image-width: 9px;
+  }
+  .boton {
+    border-width: 9px;
+    border-image-width: 9px;
+    min-height: 44px;
+  }
+
+  /* marcos de 9-slice más delgados para ganar espacio (5 px del arte x 3 = escala exacta) */
+  .panel {
+    border-width: 15px;
+    border-image-width: 15px;
+    padding: 4px 6px;
+  }
+  .tarjetas { grid-template-columns: 1fr; gap: 20px; }
+}
+
+/* Celulares muy angostos */
+@media (max-width: 400px) {
+  body { font-size: 22px; }
+  .logo { font-size: 20px; }
+  nav { grid-template-columns: 1fr; }
+  .cuenta a { font-size: 18px; }
+  h2, h3 { font-size: 14px; }
+}
+@media (max-width: 340px) {
+  .cuenta { grid-template-columns: 1fr; }
+}
+
+/* Celular horizontal: secciones sin altura forzada */
+@media (max-height: 500px) and (orientation: landscape) {
+  section { min-height: auto; padding: 16px 0; }
 }
 
 /* Rejilla sutil de pixeles sobre toda la página (alineada a 4px) */

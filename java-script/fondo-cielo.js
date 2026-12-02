@@ -208,8 +208,16 @@ function ajustarCanvas() {
   crearNubes();
 }
 
+// Si la persona pide menos movimiento, el cielo se queda quieto
+const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)");
+
 function animar() {
   ctx.drawImage(fondo, 0, 0);
+  if (sinMovimiento.matches) {
+    // cielo estático: se dibujan las nubes una sola vez en su lugar
+    if (spriteNubes.complete && spriteNubes.naturalWidth) nubes.forEach(dibujarNube);
+    return;
+  }
   if (spriteNubes.complete && spriteNubes.naturalWidth) {
     nubes.forEach(n => {
       dibujarNube(n);
@@ -224,4 +232,32 @@ function animar() {
 
 ajustarCanvas();
 requestAnimationFrame(animar);
-window.addEventListener("resize", ajustarCanvas);
+
+// En el celular la barra del navegador aparece y desaparece al hacer scroll, y eso
+// dispara "resize" muchas veces (cambia solo el alto unos pocos pixeles).
+// Solo se redibuja si cambió el ancho, o si el alto cambió de forma notable
+// (girar el teléfono, redimensionar la ventana en PC).
+let anchoPrevio = window.innerWidth;
+let altoPrevio = window.innerHeight;
+let temporizador = null;
+window.addEventListener("resize", () => {
+  const cambioAncho = window.innerWidth !== anchoPrevio;
+  const cambioAlto = Math.abs(window.innerHeight - altoPrevio) > 150;
+  if (!cambioAncho && !cambioAlto) return;
+  clearTimeout(temporizador);
+  temporizador = setTimeout(() => {
+    anchoPrevio = window.innerWidth;
+    altoPrevio = window.innerHeight;
+    ajustarCanvas();
+    if (sinMovimiento.matches) requestAnimationFrame(animar);
+  }, 150);
+});
+
+// Al girar el teléfono se recalcula siempre
+window.addEventListener("orientationchange", () => {
+  setTimeout(() => {
+    anchoPrevio = window.innerWidth;
+    altoPrevio = window.innerHeight;
+    ajustarCanvas();
+  }, 250);
+});
