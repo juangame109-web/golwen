@@ -1,6 +1,24 @@
-
 const plano = document.getElementById("plano");
 const ctx = plano.getContext("2d");
+
+// Imagen principal de la isla
+const imagenIsla = new Image();
+let islaCargada = false;
+
+imagenIsla.onload = () => {
+    islaCargada = true;
+    console.log("Isla cargada correctamente");
+    console.log("Dimensiones:", imagenIsla.naturalWidth, imagenIsla.naturalHeight);
+    prepararPlano();
+};
+
+imagenIsla.onerror = () => {
+    islaCargada = false;
+    console.error("Error al cargar la imagen:", imagenIsla.src);
+};
+
+// Ruta absoluta desde localhost
+imagenIsla.src = "/golwen/img/mapa/isla.jfif";
 
 const coordenadaTexto = document.getElementById("coordenada");
 const mensaje = document.getElementById("mensaje");
@@ -29,53 +47,70 @@ let seleccion = null;
 let casasConstruidas = [];
 let puntos = 0;
 
-// El plano abarca de -50 a 50 en ambos ejes.
 const limite = 50;
 const paso = 5;
 
+// Calcula el alto manteniendo la proporción original de la isla.
+function obtenerDimensionesPlano() {
+    const ancho = plano.clientWidth;
+    const proporcion = islaCargada
+        ? imagenIsla.naturalHeight / imagenIsla.naturalWidth
+        : 1;
+
+    return {
+        ancho,
+        alto: ancho * proporcion
+    };
+}
+
 function prepararPlano() {
     const escala = window.devicePixelRatio || 1;
-    const ancho = plano.clientWidth;
+    const { ancho, alto } = obtenerDimensionesPlano();
 
-    plano.width = ancho * escala;
-    plano.height = ancho * escala;
+    if (!ancho) return;
+
+    plano.style.height = `${alto}px`;
+    plano.width = Math.round(ancho * escala);
+    plano.height = Math.round(alto * escala);
 
     ctx.setTransform(escala, 0, 0, escala, 0, 0);
-
     dibujarPlano();
 }
 
 function convertirAPantalla(x, y) {
-    const ancho = plano.clientWidth;
+    const { ancho, alto } = obtenerDimensionesPlano();
 
     return {
         x: ((x + limite) / (limite * 2)) * ancho,
-        y: ((limite - y) / (limite * 2)) * ancho
+        y: ((limite - y) / (limite * 2)) * alto
     };
 }
 
 function dibujarPlano() {
-    const ancho = plano.clientWidth;
+    const { ancho, alto } = obtenerDimensionesPlano();
 
-    ctx.clearRect(0, 0, ancho, ancho);
-    ctx.fillStyle = "#d8c29d";
-    ctx.fillRect(0, 0, ancho, ancho);
+    ctx.clearRect(0, 0, ancho, alto);
+
+    // Dibujar la isla sin deformarla.
+    if (islaCargada) {
+        ctx.drawImage(imagenIsla, 0, 0, ancho, alto);
+    } else {
+        ctx.fillStyle = "#d8c29d";
+        ctx.fillRect(0, 0, ancho, alto);
+    }
 
     // Dibujar cuadrícula.
     for (let i = -limite; i <= limite; i += paso) {
-        const posicion = convertirAPantalla(i, 0).x;
+        const posicionX = convertirAPantalla(i, 0).x;
+        const posicionY = convertirAPantalla(0, i).y;
 
         ctx.beginPath();
-        ctx.strokeStyle = i % 10 === 0
-            ? "#b19c7c"
-            : "#c8b28e";
+        ctx.strokeStyle = i % 10 === 0 ? "#b19c7c" : "#c8b28e";
         ctx.lineWidth = i % 10 === 0 ? 1.2 : 0.6;
 
-        ctx.moveTo(posicion, 0);
-        ctx.lineTo(posicion, ancho);
+        ctx.moveTo(posicionX, 0);
+        ctx.lineTo(posicionX, alto);
         ctx.stroke();
-
-        const posicionY = convertirAPantalla(0, i).y;
 
         ctx.beginPath();
         ctx.moveTo(0, posicionY);
@@ -88,12 +123,11 @@ function dibujarPlano() {
 
     ctx.strokeStyle = "#171717";
     ctx.lineWidth = 3;
-
     ctx.beginPath();
     ctx.moveTo(0, origen.y);
     ctx.lineTo(ancho, origen.y);
     ctx.moveTo(origen.x, 0);
-    ctx.lineTo(origen.x, ancho);
+    ctx.lineTo(origen.x, alto);
     ctx.stroke();
 
     // Números de los ejes cada 10 unidades.
@@ -107,20 +141,19 @@ function dibujarPlano() {
         const puntoY = convertirAPantalla(0, i);
 
         if (i !== 0) {
-            // Las etiquetas de los extremos (-50 y 50) se mantienen dentro del plano para que no se corten
             const etiquetaX = Math.max(14, Math.min(ancho - 14, puntoX.x));
-            const etiquetaY = Math.max(0, Math.min(ancho - 12, puntoY.y - 6));
+            const etiquetaY = Math.max(0, Math.min(alto - 12, puntoY.y - 6));
+
             ctx.fillText(i, etiquetaX, origen.y + 5);
             ctx.fillText(i, origen.x - 14, etiquetaY);
         }
     }
 
     ctx.fillText("X", ancho - 12, origen.y - 18);
-
     ctx.textAlign = "left";
     ctx.fillText("Y", origen.x + 6, 5);
 
-    // Dibujar construcciones provisionales.
+    // Dibujar construcciones.
     casasConstruidas.forEach(casa => {
         const punto = convertirAPantalla(casa.x, casa.y);
 
@@ -130,31 +163,23 @@ function dibujarPlano() {
                 ? "#527c9e"
                 : "#548451";
 
-        ctx.fillRect(
-            punto.x - 7,
-            punto.y - 7,
-            14,
-            14
-        );
+        ctx.fillRect(punto.x - 7, punto.y - 7, 14, 14);
 
         ctx.fillStyle = "#ffffff";
         ctx.font = "bold 10px Arial";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(
-            casa.tipo === "casa" ? "C"
-                : casa.tipo === "taller" ? "T" : "G",
+            casa.tipo === "casa" ? "C" :
+            casa.tipo === "taller" ? "T" : "G",
             punto.x,
             punto.y
         );
     });
 
-    // Mostrar la selección actual.
+    // Mostrar selección actual.
     if (seleccion) {
-        const punto = convertirAPantalla(
-            seleccion.x,
-            seleccion.y
-        );
+        const punto = convertirAPantalla(seleccion.x, seleccion.y);
 
         ctx.strokeStyle = "#1459d9";
         ctx.lineWidth = 3;
@@ -174,42 +199,32 @@ plano.addEventListener("click", evento => {
     const xReal = (xPantalla / rectangulo.width) * 100 - 50;
     const yReal = 50 - (yPantalla / rectangulo.height) * 100;
 
-    // Redondear a intervalos de 5 unidades.
-    const x = Math.max(
-        -limite,
-        Math.min(limite, Math.round(xReal / paso) * paso)
-    );
-
-    const y = Math.max(
-        -limite,
-        Math.min(limite, Math.round(yReal / paso) * paso)
-    );
+    const x = Math.max(-limite, Math.min(limite, Math.round(xReal / paso) * paso));
+    const y = Math.max(-limite, Math.min(limite, Math.round(yReal / paso) * paso));
 
     seleccion = { x, y };
-
     coordenadaTexto.textContent = `(${x}, ${y})`;
     mensaje.textContent = "Coordenada seleccionada.";
 
     dibujarPlano();
 });
 
-// Seleccionar el tipo de construcción.
+// Seleccionar tipo de construcción.
 document.querySelectorAll(".edificio").forEach(boton => {
     boton.addEventListener("click", () => {
         edificioSeleccionado = boton.dataset.tipo;
 
-        document.querySelectorAll(".edificio")
-            .forEach(elemento =>
-                elemento.classList.remove("seleccionado")
-            );
+        document.querySelectorAll(".edificio").forEach(elemento => {
+            elemento.classList.remove("seleccionado");
+        });
 
         boton.classList.add("seleccionado");
 
-        document.getElementById("edificio-elegido")
-            .textContent = boton.firstChild.textContent.trim();
+        document.getElementById("edificio-elegido").textContent =
+            boton.firstChild.textContent.trim();
 
-        document.getElementById("costo-elegido")
-            .textContent = `Costo: ${costos[edificioSeleccionado]} créditos`;
+        document.getElementById("costo-elegido").textContent =
+            `Costo: ${costos[edificioSeleccionado]} créditos`;
 
         mensaje.textContent = "Construcción seleccionada.";
     });
@@ -236,19 +251,19 @@ botonConstruir.addEventListener("click", () => {
         return;
     }
 
-    // El objetivo actual requiere casas.
     if (edificioSeleccionado !== "casa") {
-        mensaje.textContent =
-            "El objetivo actual requiere construir una casa.";
+        mensaje.textContent = "El objetivo actual requiere construir una casa.";
         return;
     }
 
     const objetivo = objetivos[casasConstruidas.length];
 
-    if (
-        seleccion.x !== objetivo.x ||
-        seleccion.y !== objetivo.y
-    ) {
+    if (!objetivo) {
+        mensaje.textContent = "¡Ciudad completada!";
+        return;
+    }
+
+    if (seleccion.x !== objetivo.x || seleccion.y !== objetivo.y) {
         mensaje.textContent =
             `Coordenada incorrecta. Busca (${objetivo.x}, ${objetivo.y}).`;
         return;
@@ -264,20 +279,16 @@ botonConstruir.addEventListener("click", () => {
 
     puntos += 10;
 
-    document.getElementById("creditos").textContent =
-        recursos.creditos;
-
+    document.getElementById("creditos").textContent = recursos.creditos;
     document.getElementById("casas").textContent =
         `${casasConstruidas.length}/3`;
-
     document.getElementById("puntos").textContent = puntos;
 
     seleccion = null;
     coordenadaTexto.textContent = "(—, —)";
 
     if (casasConstruidas.length === objetivos.length) {
-        mensaje.textContent =
-            "¡Ciudad completada! Has construido las tres casas.";
+        mensaje.textContent = "¡Ciudad completada! Has construido las tres casas.";
         botonConstruir.disabled = true;
     } else {
         const siguiente = objetivos[casasConstruidas.length];
@@ -292,23 +303,26 @@ botonConstruir.addEventListener("click", () => {
     dibujarPlano();
 });
 
-// Solo se redibuja si cambió el ancho real del plano. En el celular, "resize" se dispara
-// al hacer scroll (la barra del navegador sube y baja) y no hace falta recalcular nada.
+// Ajustar el canvas cuando cambie su ancho.
 let anchoPlano = 0;
+
 function ajustarSiCambio() {
     const ancho = plano.clientWidth;
-    if (ancho === anchoPlano) return;
+    if (!ancho || ancho === anchoPlano) return;
+
     anchoPlano = ancho;
     prepararPlano();
 }
 
 window.addEventListener("resize", ajustarSiCambio);
-window.addEventListener("orientationchange", () => setTimeout(ajustarSiCambio, 250));
+window.addEventListener("orientationchange", () => {
+    requestAnimationFrame(ajustarSiCambio);
+});
+
 if ("ResizeObserver" in window) {
     new ResizeObserver(ajustarSiCambio).observe(plano);
 }
 
-// El tamaño del plano depende del CSS (que usa la fuente cargada): se vuelve a ajustar al terminar de cargar
 window.addEventListener("load", ajustarSiCambio);
 
 anchoPlano = plano.clientWidth;
